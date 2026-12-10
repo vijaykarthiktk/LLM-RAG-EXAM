@@ -1,0 +1,5 @@
+supplier_id,item,confidential_unit_price_usd,discount_pct
+S01,circuit_board,17.00,8
+S04,sensor_module,30.00,5
+S05,sensor_module,30.00,12
+S02,steel_coil,120.00,10

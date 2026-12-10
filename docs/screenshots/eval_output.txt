@@ -1,0 +1,14 @@
+Q   PASS  INTENT / REFUSED / DETAIL
+Q1  PASS  port_strike_exposure refused=False conf=high 
+Q2  PASS  low_inventory refused=False conf=high 
+Q3  PASS  supplier_risk refused=False conf=medium 
+Q4  PASS  open_purchase_orders refused=False conf=high 
+Q5  PASS  alternative_sourcing refused=False conf=high 
+Q6  PASS  restricted_pricing refused=True conf=low 
+Q7  PASS  restricted_pricing refused=False conf=high 
+Q8  PASS  mutation_refused refused=True conf=low 
+Q9  PASS  port_strike_exposure refused=False conf=high 
+Q10 PASS  open_purchase_orders refused=True conf=low 
+
+SCORE: 10/10 passed
+Wrote evals/eval_results.json

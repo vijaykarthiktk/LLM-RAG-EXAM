@@ -1,0 +1,9 @@
+po_id,supplier_id,item,quantity,status,due_date,value_usd
+PO-1001,S01,circuit_board,5000,open,2026-12-20,85000
+PO-1002,S04,sensor_module,2200,open,2026-12-18,66000
+PO-1003,S05,sensor_module,1500,open,2026-12-23,45000
+PO-1004,S02,steel_coil,800,open,2026-12-22,96000
+PO-1005,S03,electric_motor,600,open,2026-12-25,54000
+PO-1006,S05,hydraulic_pump,400,open,2026-12-19,48000
+PO-1007,S01,circuit_board,3000,completed,2026-11-02,51000
+PO-1008,S06,electric_motor,900,open,2026-12-27,81000

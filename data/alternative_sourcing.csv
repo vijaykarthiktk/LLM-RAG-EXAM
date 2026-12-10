@@ -1,0 +1,7 @@
+supplier_id,item,alternative_supplier_id,lead_time_days,capacity_units
+S01,circuit_board,S04,14,4000
+S05,sensor_module,S04,10,5000
+S04,sensor_module,S03,18,3000
+S05,hydraulic_pump,S06,21,800
+S01,circuit_board,S02,12,2500
+S02,steel_coil,S03,25,1000

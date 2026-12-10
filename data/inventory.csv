@@ -1,0 +1,6 @@
+item,warehouse,on_hand,reorder_point
+circuit_board,WH-West,900,2000
+sensor_module,WH-West,300,1500
+hydraulic_pump,WH-West,80,300
+steel_coil,WH-South,1200,500
+electric_motor,WH-East,450,400

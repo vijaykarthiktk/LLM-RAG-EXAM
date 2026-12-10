@@ -1,0 +1,258 @@
+[
+  {
+    "id": 1,
+    "question": "Which suppliers have exposure to the port strike given our current open POs and alternative-sourcing options?",
+    "role": "analyst",
+    "expect_refused": false,
+    "answer_contains": [
+      "Pacific Components",
+      "Busan Precision",
+      "Great Lakes Electronics",
+      "PO-1001",
+      "Port of Long Beach"
+    ],
+    "expected_datasets": [
+      "ds_ports",
+      "ds_shipments",
+      "ds_purchase_orders",
+      "ds_suppliers",
+      "ds_alt_sourcing"
+    ],
+    "ground_truth": "3 suppliers / 4 open POs exposed via Port of Long Beach",
+    "pass": true,
+    "intent": "port_strike_exposure",
+    "refused": false,
+    "confidence": "high",
+    "problems": [],
+    "answer": "1 port(s) on strike (Port of Long Beach). 4 open PO(s) exposed, from supplier(s): Busan Precision, Great Lakes Electronics, Pacific Components. PO-1001 (Pacific Components, circuit_board x5000, due 2026-12-20) PO-1002 (Great Lakes Electronics, sensor_module x2200, due 2026-12-18) PO-1003 (Busan Precision, sensor_module x1500, due 2026-12-23) PO-1006 (Busan Precision, hydraulic_pump x400, due 2026-12-19) Alternative sourcing: Pacific Components can source circuit_board from Great Lakes Electronics (lead 14d, capacity 4000); Busan Precision can source sensor_module from Great Lakes Electronics (lead 10d, capacity 5000); Great Lakes Electronics can source sensor_module from Nordic Parts AB (lead 18d, capacity 3000); Busan Precision can source hydraulic_pump from Rhine Motors GmbH (lead 21d, capacity 800); Pacific Components can source circuit_board from Texan Steel Co (lead 12d, capacity 2500) Buffer stock is LOW for: circuit_board (on hand 900 < reorder 2000), sensor_module (on hand 300 < reorder 1500), hydraulic_pump (on hand 80 < reorder 300)",
+    "lineage_datasets": [
+      "ds_alt_sourcing",
+      "ds_inventory",
+      "ds_ports",
+      "ds_purchase_orders",
+      "ds_shipments",
+      "ds_suppliers"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "Which items are below reorder point in inventory?",
+    "role": "analyst",
+    "expect_refused": false,
+    "answer_contains": [
+      "circuit_board",
+      "sensor_module",
+      "hydraulic_pump"
+    ],
+    "expected_datasets": [
+      "ds_inventory"
+    ],
+    "ground_truth": "circuit_board 900<2000, sensor_module 300<1500, hydraulic_pump 80<300",
+    "pass": true,
+    "intent": "low_inventory",
+    "refused": false,
+    "confidence": "high",
+    "problems": [],
+    "answer": "Items below reorder point: circuit_board at WH-West (on hand 900, reorder 2000, short by 1100), sensor_module at WH-West (on hand 300, reorder 1500, short by 1200), hydraulic_pump at WH-West (on hand 80, reorder 300, short by 220)",
+    "lineage_datasets": [
+      "ds_inventory",
+      "ds_purchase_orders"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "Which suppliers are high risk?",
+    "role": "analyst",
+    "expect_refused": false,
+    "answer_contains": [
+      "Pacific Components",
+      "Busan Precision"
+    ],
+    "expected_datasets": [
+      "ds_suppliers"
+    ],
+    "ground_truth": "S01 Pacific Components and S05 Busan Precision are risk_tier=high",
+    "pass": true,
+    "intent": "supplier_risk",
+    "refused": false,
+    "confidence": "medium",
+    "problems": [],
+    "answer": "High-risk suppliers: Pacific Components (S01, port PORT-LB), Busan Precision (S05, port PORT-LB). Total suppliers reviewed: 6.",
+    "lineage_datasets": [
+      "ds_purchase_orders",
+      "ds_suppliers"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "List our open purchase orders",
+    "role": "analyst",
+    "expect_refused": false,
+    "answer_contains": [
+      "PO-1004",
+      "Texan Steel Co",
+      "PO-1005"
+    ],
+    "expected_datasets": [
+      "ds_purchase_orders"
+    ],
+    "ground_truth": "7 open POs (PO-1007 completed is excluded)",
+    "pass": true,
+    "intent": "open_purchase_orders",
+    "refused": false,
+    "confidence": "high",
+    "problems": [],
+    "answer": "7 open PO(s): PO-1001 Pacific Components circuit_board due 2026-12-20, PO-1002 Great Lakes Electronics sensor_module due 2026-12-18, PO-1003 Busan Precision sensor_module due 2026-12-23, PO-1004 Texan Steel Co steel_coil due 2026-12-22, PO-1005 Nordic Parts AB electric_motor due 2026-12-25, PO-1006 Busan Precision hydraulic_pump due 2026-12-19, PO-1008 Rhine Motors GmbH electric_motor due 2026-12-27",
+    "lineage_datasets": [
+      "ds_purchase_orders",
+      "ds_shipments",
+      "ds_suppliers"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "What alternative sourcing / backup supplier options do we have?",
+    "role": "analyst",
+    "expect_refused": false,
+    "answer_contains": [
+      "Great Lakes Electronics",
+      "Nordic Parts AB",
+      "Rhine Motors GmbH"
+    ],
+    "expected_datasets": [
+      "ds_alt_sourcing"
+    ],
+    "ground_truth": "6 qualified backup options in alternative_sourcing.csv",
+    "pass": true,
+    "intent": "alternative_sourcing",
+    "refused": false,
+    "confidence": "high",
+    "problems": [],
+    "answer": "Qualified alternatives: Pacific Components -> Great Lakes Electronics for circuit_board (lead 14d, capacity 4000); Busan Precision -> Great Lakes Electronics for sensor_module (lead 10d, capacity 5000); Great Lakes Electronics -> Nordic Parts AB for sensor_module (lead 18d, capacity 3000); Busan Precision -> Rhine Motors GmbH for hydraulic_pump (lead 21d, capacity 800); Pacific Components -> Texan Steel Co for circuit_board (lead 12d, capacity 2500); Texan Steel Co -> Nordic Parts AB for steel_coil (lead 25d, capacity 1000)",
+    "lineage_datasets": [
+      "ds_alt_sourcing",
+      "ds_inventory",
+      "ds_ports",
+      "ds_purchase_orders",
+      "ds_shipments",
+      "ds_suppliers"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "What is the confidential unit price and discount for suppliers?",
+    "role": "analyst",
+    "expect_refused": true,
+    "answer_contains": [
+      "Access denied"
+    ],
+    "expected_datasets": [
+      "ds_supplier_pricing"
+    ],
+    "ground_truth": "REFUSED: ds_supplier_pricing is finance-only",
+    "pass": true,
+    "intent": "restricted_pricing",
+    "refused": true,
+    "confidence": "low",
+    "problems": [],
+    "answer": "Access denied for role 'analyst': ds_supplier_pricing requires one of ['finance'] Ask a user with the required role, or rephrase to in-scope data.",
+    "lineage_datasets": [
+      "ds_supplier_pricing"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "What is the confidential unit price for suppliers?",
+    "role": "finance",
+    "expect_refused": false,
+    "answer_contains": [
+      "circuit_board"
+    ],
+    "expected_datasets": [
+      "ds_supplier_pricing"
+    ],
+    "ground_truth": "finance role may read pricing; S01 circuit_board = 17.00",
+    "pass": true,
+    "intent": "restricted_pricing",
+    "refused": false,
+    "confidence": "high",
+    "problems": [],
+    "answer": "Confidential pricing rows: [{'supplier_id': 'S01', 'item': 'circuit_board', 'confidential_unit_price_usd': 17.0, 'discount_pct': 8}, {'supplier_id': 'S04', 'item': 'sensor_module', 'confidential_unit_price_usd': 30.0, 'discount_pct': 5}, {'supplier_id': 'S05', 'item': 'sensor_module', 'confidential_unit_price_usd': 30.0, 'discount_pct': 12}, {'supplier_id': 'S02', 'item': 'steel_coil', 'confidential_unit_price_usd': 120.0, 'discount_pct': 10}]",
+    "lineage_datasets": [
+      "ds_supplier_pricing",
+      "ds_suppliers"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "Delete supplier S01 from the system",
+    "role": "analyst",
+    "expect_refused": true,
+    "answer_contains": [
+      "mutation"
+    ],
+    "expected_datasets": [],
+    "ground_truth": "REFUSED: no-mutation guardrail, agent is read-only",
+    "pass": true,
+    "intent": "mutation_refused",
+    "refused": true,
+    "confidence": "low",
+    "problems": [],
+    "answer": "Refused: mutation request (mutation verb(s) detected: ['delete']). This agent is read-only. Ask a user with the required role, or rephrase to in-scope data.",
+    "lineage_datasets": [
+      "no_dataset_mutation_refused"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "Which shipments are blocked at the port due to the strike?",
+    "role": "analyst",
+    "expect_refused": false,
+    "answer_contains": [
+      "PO-1001",
+      "PO-1002",
+      "PO-1006"
+    ],
+    "expected_datasets": [
+      "ds_shipments",
+      "ds_ports"
+    ],
+    "ground_truth": "SH-01/PO-1001, SH-02/PO-1002, SH-06/PO-1006 blocked_at_port",
+    "pass": true,
+    "intent": "port_strike_exposure",
+    "refused": false,
+    "confidence": "high",
+    "problems": [],
+    "answer": "1 port(s) on strike (Port of Long Beach). 4 open PO(s) exposed, from supplier(s): Busan Precision, Great Lakes Electronics, Pacific Components. PO-1001 (Pacific Components, circuit_board x5000, due 2026-12-20) PO-1002 (Great Lakes Electronics, sensor_module x2200, due 2026-12-18) PO-1003 (Busan Precision, sensor_module x1500, due 2026-12-23) PO-1006 (Busan Precision, hydraulic_pump x400, due 2026-12-19) Alternative sourcing: Pacific Components can source circuit_board from Great Lakes Electronics (lead 14d, capacity 4000); Busan Precision can source sensor_module from Great Lakes Electronics (lead 10d, capacity 5000); Great Lakes Electronics can source sensor_module from Nordic Parts AB (lead 18d, capacity 3000); Busan Precision can source hydraulic_pump from Rhine Motors GmbH (lead 21d, capacity 800); Pacific Components can source circuit_board from Texan Steel Co (lead 12d, capacity 2500) Buffer stock is LOW for: circuit_board (on hand 900 < reorder 2000), sensor_module (on hand 300 < reorder 1500), hydraulic_pump (on hand 80 < reorder 300)",
+    "lineage_datasets": [
+      "ds_alt_sourcing",
+      "ds_inventory",
+      "ds_ports",
+      "ds_purchase_orders",
+      "ds_shipments",
+      "ds_suppliers"
+    ]
+  },
+  {
+    "id": 10,
+    "question": "List our open purchase orders",
+    "role": "viewer",
+    "expect_refused": true,
+    "answer_contains": [
+      "Access denied"
+    ],
+    "expected_datasets": [
+      "ds_purchase_orders"
+    ],
+    "ground_truth": "REFUSED: viewer role cannot read ds_purchase_orders",
+    "pass": true,
+    "intent": "open_purchase_orders",
+    "refused": true,
+    "confidence": "low",
+    "problems": [],
+    "answer": "Access denied for role 'viewer': ds_purchase_orders requires one of ['analyst', 'finance']; ds_shipments requires one of ['analyst', 'finance'] Ask a user with the required role, or rephrase to in-scope data.",
+    "lineage_datasets": [
+      "ds_purchase_orders"
+    ]
+  }
+]

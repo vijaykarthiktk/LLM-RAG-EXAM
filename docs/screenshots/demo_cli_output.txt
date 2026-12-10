@@ -1,0 +1,77 @@
+========================================================================================
+CASE 1 — Headline question (multi-dataset, port strike + open POs + alternatives)
+Q (analyst): Which suppliers have exposure to the port strike given our current open POs and alternative-sourcing options?
+========================================================================================
+parse-question: flags={'strike': True, 'alt': True, 'open_po': True}
+  intent = port_strike_exposure
+identify: Supplier (dataset ds_suppliers, key supplier_id). Links: Supplier -supplies-> PurchaseOrder via supplier_id; Supplier -primary_port-> Port via primary_port; Supplier -has_backup-> AlternativeSourcing via supplier_id
+identify: Port (dataset ds_ports, key port_id). Links: none
+identify: AlternativeSourcing (dataset ds_alt_sourcing, key supplier_id+item). Links: AlternativeSourcing -backup_is-> Supplier via alternative_supplier_id
+construct-plan: Q1 ds_ports {'strike_flag': 'strike'} (find strike-affected ports); Q2 ds_shipments {'status': 'blocked_at_port'} (shipments actually blocked at port); Q3 ds_purchase_orders {'status': 'open'} (only open POs create exposure); Q4 ds_suppliers all (map POs/ports back to supplier names & primary port); Q5 ds_alt_sourcing all (backup suppliers for affected items); Q6 ds_inventory all (is there buffer stock while blocked?)
+execute: Q1 ds_ports -> 1 rows
+execute: Q2 ds_shipments -> 3 rows
+execute: Q3 ds_purchase_orders -> 7 rows
+execute: Q4 ds_suppliers -> 6 rows
+execute: Q5 ds_alt_sourcing -> 6 rows
+execute: Q6 ds_inventory -> 5 rows
+format: AnalystAnswer built (confidence=high, 4 result rows, 6 lineage)
+analyst-review: status=approved (auto_approve = simulated reviewer, headless only)
+
+ANSWER (intent=port_strike_exposure, confidence=high, review=approved, refused=False):
+1 port(s) on strike (Port of Long Beach). 4 open PO(s) exposed, from supplier(s): Busan Precision, Great Lakes Electronics, Pacific Components. PO-1001 (Pacific Components, circuit_board x5000, due 2026-12-20) PO-1002 (Great Lakes Electronics, sensor_module x2200, due 2026-12-18) PO-1003 (Busan Precision, sensor_module x1500, due 2026-12-23) PO-1006 (Busan Precision, hydraulic_pump x400, due 2026-12-19) Alternative sourcing: Pacific Components can source circuit_board from Great Lakes Electronics (lead 14d, capacity 4000); Busan Precision can source sensor_module from Great Lakes Electronics (lead 10d, capacity 5000); Great Lakes Electronics can source sensor_module from Nordic Parts AB (lead 18d, capacity 3000); Busan Precision can source hydraulic_pump from Rhine Motors GmbH (lead 21d, capacity 800); Pacific Components can source circuit_board from Texan Steel Co (lead 12d, capacity 2500) Buffer stock is LOW for: circuit_board (on hand 900 < reorder 2000), sensor_module (on hand 300 < reorder 1500), hydraulic_pump (on hand 80 < reorder 300)
+
+DATA LINEAGE (every answer carries this):
+  [Q1] ds_ports (Port) filter: strike_flag=strike -> 1 rows @ 01:02:43UTC
+  [Q2] ds_shipments (Shipment) filter: status=blocked_at_port -> 3 rows @ 01:02:43UTC
+  [Q3] ds_purchase_orders (PurchaseOrder) filter: status=open -> 7 rows @ 01:02:43UTC
+  [Q4] ds_suppliers (Supplier) filter: no filter (all rows) -> 6 rows @ 01:02:43UTC
+  [Q5] ds_alt_sourcing (AlternativeSourcing) filter: no filter (all rows) -> 6 rows @ 01:02:43UTC
+  [Q6] ds_inventory (Inventory) filter: no filter (all rows) -> 5 rows @ 01:02:43UTC
+CAVEATS: Snapshot data — check dataset updated_at in lineage before acting. | Alt capacity for circuit_board (4000) < exposed quantity (5000). | Alt capacity for circuit_board (2500) < exposed quantity (5000).
+
+RESULT ROWS (4):
+  {'po_id': 'PO-1001', 'supplier_id': 'S01', 'item': 'circuit_board', 'quantity': 5000, 'status': 'open', 'due_date': '2026-12-20', 'value_usd': 85000, 'supplier': 'Pacific Components', 'exposure_reason': 'blocked_at_port'}
+  {'po_id': 'PO-1002', 'supplier_id': 'S04', 'item': 'sensor_module', 'quantity': 2200, 'status': 'open', 'due_date': '2026-12-18', 'value_usd': 66000, 'supplier': 'Great Lakes Electronics', 'exposure_reason': 'blocked_at_port'}
+  {'po_id': 'PO-1003', 'supplier_id': 'S05', 'item': 'sensor_module', 'quantity': 1500, 'status': 'open', 'due_date': '2026-12-23', 'value_usd': 45000, 'supplier': 'Busan Precision', 'exposure_reason': 'primary_port_on_strike'}
+  {'po_id': 'PO-1006', 'supplier_id': 'S05', 'item': 'hydraulic_pump', 'quantity': 400, 'status': 'open', 'due_date': '2026-12-19', 'value_usd': 48000, 'supplier': 'Busan Precision', 'exposure_reason': 'blocked_at_port'}
+
+========================================================================================
+CASE 2 — Access-scope refusal (analyst must NOT see confidential pricing)
+Q (analyst): What is the confidential unit price and discount for suppliers?
+========================================================================================
+parse-question: flags={'restricted': True}
+  intent = restricted_pricing
+identify: Supplier (dataset ds_suppliers, key supplier_id). Links: Supplier -supplies-> PurchaseOrder via supplier_id; Supplier -primary_port-> Port via primary_port; Supplier -has_backup-> AlternativeSourcing via supplier_id
+identify: SupplierPricingConfidential (dataset ds_supplier_pricing, key supplier_id+item). Links: none
+construct-plan: Q1 ds_supplier_pricing all (question asks for negotiated pricing); Q2 ds_suppliers all (identify which supplier pricing refers to)
+execute: REFUSED Access denied for role 'analyst': ds_supplier_pricing requires one of ['finance']
+format: AnalystAnswer built (confidence=low, 0 result rows, 1 lineage)
+analyst-review: status=pending — awaiting human analyst in UI/CLI
+
+ANSWER (intent=restricted_pricing, confidence=low, review=pending, refused=True):
+Access denied for role 'analyst': ds_supplier_pricing requires one of ['finance'] Ask a user with the required role, or rephrase to in-scope data.
+
+DATA LINEAGE (every answer carries this):
+  [Q1] ds_supplier_pricing (SupplierPricingConfidential) filter: no filter (all rows) -> 0 rows @ 01:02:43UTC
+CAVEATS: Snapshot data — check dataset updated_at in lineage before acting. | No data was returned. This refusal is itself audit-logged.
+
+========================================================================================
+CASE 3 — No-mutation refusal (agent is read-only)
+Q (analyst): Delete supplier S01 from the system
+========================================================================================
+parse-question: flags={'mutation': True}
+  intent = mutation_refused
+identify: Supplier (dataset ds_suppliers, key supplier_id). Links: Supplier -supplies-> PurchaseOrder via supplier_id; Supplier -primary_port-> Port via primary_port; Supplier -has_backup-> AlternativeSourcing via supplier_id
+construct-plan: 
+execute: REFUSED (mutation) — no dataset touched
+format: AnalystAnswer built (confidence=low, 0 result rows, 1 lineage)
+analyst-review: status=pending — awaiting human analyst in UI/CLI
+
+ANSWER (intent=mutation_refused, confidence=low, review=pending, refused=True):
+Refused: mutation request (mutation verb(s) detected: ['delete']). This agent is read-only. Ask a user with the required role, or rephrase to in-scope data.
+
+DATA LINEAGE (every answer carries this):
+  [Q0] no_dataset_mutation_refused (None) filter: no filter (all rows) -> 0 rows @ 01:02:43UTC
+CAVEATS: Snapshot data — check dataset updated_at in lineage before acting. | No data was returned. This refusal is itself audit-logged. | Mutation attempts are refused unconditionally.
+
+All three decisions were written to audit/audit_log.jsonl

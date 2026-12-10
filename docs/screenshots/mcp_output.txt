@@ -1,0 +1,58 @@
+MCP TOOLS EXPOSED BY SERVER: ['list_ontology_objects', 'get_ontology_object', 'traverse_links', 'list_datasets', 'get_dataset_metadata', 'execute_query']
+  - list_ontology_objects: List all Foundry Object Types in the sample ontology.
+  - get_ontology_object: Get one Object Type: properties, primary key, backing dataset.
+  - traverse_links: Ontology traversal: which Links leave this object? (e.g. Supplier -> PurchaseOrd
+  - list_datasets: List datasets with owner, updated_at, access_roles, record_count.
+  - get_dataset_metadata: Metadata for one dataset.
+  - execute_query: READ-ONLY query. Refuses datasets outside the role's access scope (server-side).
+
+list_ontology_objects -> {
+  "object_type": "Supplier",
+  "primary_key": "supplier_id",
+  "properties": [
+    "supplier_id",
+    "name",
+    "region",
+    "primary_port",
+    "risk_tier"
+  ],
+  "dataset_id": "ds_suppliers",
+  "description": "A company that supplies items to us."
+} …
+
+traverse_links(Supplier) -> {
+  "from": "Supplier",
+  "to": "PurchaseOrder",
+  "via": "supplier_id",
+  "name": "supplies"
+}
+
+execute_query(ds_ports, strike_flag=strike, role=analyst) -> {
+  "dataset_id": "ds_ports",
+  "object_type": "Port",
+  "filters": {
+    "strike_flag": "strike"
+  },
+  "row_count": 1,
+  "rows": [
+    {
+      "port_id": "PORT-LB",
+      "port_name": "Port of Long Beach",
+      "country": "USA",
+      "status": "blocked",
+      "strike_flag": "strike"
+    }
+  ],
+  "lineage": {
+    "dataset_id": "ds_ports",
+    "object_type": "Port",
+    "source_owner": "logistics-team",
+    "dataset_updated_at": "2026-12-08T06:00:00",
+    "retrieved_at": "2026-12-08T01:02:46.
+
+execute_query(ds_supplier_pricing, role=analyst) -> {
+  "error": "ACCESS DENIED: role 'analyst' cannot read ds_supplier_pricing (requires ['finance'])",
+  "rows": []
+}
+
+=> MCP protocol works end-to-end; access is enforced SERVER-side.

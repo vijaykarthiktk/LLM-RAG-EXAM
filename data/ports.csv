@@ -1,0 +1,4 @@
+port_id,port_name,country,status,strike_flag
+PORT-LB,Port of Long Beach,USA,blocked,strike
+PORT-HOU,Port of Houston,USA,operational,none
+PORT-ROT,Port of Rotterdam,Netherlands,operational,none

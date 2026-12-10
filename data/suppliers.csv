@@ -1,0 +1,7 @@
+supplier_id,name,region,primary_port,risk_tier
+S01,Pacific Components,US-West,PORT-LB,high
+S02,Texan Steel Co,US-South,PORT-HOU,medium
+S03,Nordic Parts AB,EU,PORT-ROT,low
+S04,Great Lakes Electronics,US-Midwest,PORT-LB,medium
+S05,Busan Precision,APAC,PORT-LB,high
+S06,Rhine Motors GmbH,EU,PORT-ROT,low
